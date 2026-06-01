@@ -326,3 +326,4 @@ async function checkPrice() {
 }
 
 checkPriceButton.addEventListener("click", checkPrice);
+document.addEventListener("DOMContentLoaded", checkPrice);
