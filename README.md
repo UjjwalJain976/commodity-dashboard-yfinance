@@ -40,6 +40,8 @@ http://127.0.0.1:5000
 
 ## Render Deployment
 
+Create the project as a **Web Service** on Render. Do not create it as a Static Site.
+
 Build Command:
 
 ```bash
@@ -61,6 +63,14 @@ Health check endpoint:
 ```text
 /health
 ```
+
+If the Render URL shows `Not Found`, check these settings:
+
+- Service type must be `Web Service`
+- Root Directory should be blank if these files are at the repository root
+- Branch should match the branch you pushed, usually `main`
+- Start Command must be `gunicorn app:app`
+- Open the exact URL shown in the Render service dashboard
 
 ## Data Notes
 
