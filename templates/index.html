@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commodity Futures Dashboard for Indian Investors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="dashboard-shell">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Yahoo Finance futures data</p>
+                <h1>Commodity Futures Dashboard for Indian Investors</h1>
+                <p class="subtitle">Track global commodity futures prices and convert them into INR using current USD-INR rate.</p>
+            </div>
+            <div class="market-status" aria-label="Data source">
+                <span class="status-dot"></span>
+                yfinance + Frankfurter FX
+            </div>
+        </section>
+
+        <section class="panel price-checker" aria-labelledby="priceCheckerTitle">
+            <div class="section-heading">
+                <div>
+                    <span>Price Checker</span>
+                    <h2 id="priceCheckerTitle">Select a commodity and period</h2>
+                </div>
+                <p>Latest quote and historical trends are fetched from the Flask backend.</p>
+            </div>
+            <div class="control-panel">
+                <div class="field-group">
+                    <label for="commoditySelect">Commodity</label>
+                    <select id="commoditySelect">
+                        {% for commodity in commodities %}
+                        <option value="{{ commodity }}">{{ commodity }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="periodSelect">Chart period</label>
+                    <select id="periodSelect">
+                        <option value="7d">7 days</option>
+                        <option value="30d" selected>30 days</option>
+                        <option value="90d">90 days</option>
+                        <option value="1y">1 year</option>
+                    </select>
+                </div>
+                <button id="checkPriceBtn" type="button">Check Price</button>
+            </div>
+            <p id="errorMessage" class="error-message" role="alert"></p>
+        </section>
+
+        <section class="section-block" aria-labelledby="priceCardsTitle">
+            <div class="section-heading">
+                <div>
+                    <span>USD and INR Price Cards</span>
+                    <h2 id="priceCardsTitle">Latest futures quote</h2>
+                </div>
+                <p id="updatedValue">Last updated: --</p>
+            </div>
+            <div class="cards-grid price-grid">
+                <article class="metric-card">
+                    <span>Commodity</span>
+                    <strong id="commodityValue">Gold</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Yahoo Finance symbol</span>
+                    <strong id="symbolValue">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Latest original global price</span>
+                    <strong id="originalPriceValue">--</strong>
+                </article>
+                <article class="metric-card highlight-card">
+                    <span>Price in USD</span>
+                    <strong id="usdPriceValue">--</strong>
+                </article>
+                <article class="metric-card highlight-card green-card">
+                    <span>Approx price in INR</span>
+                    <strong id="inrPriceValue">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Unit</span>
+                    <strong id="unitValue">--</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="rateTitle">
+            <div class="section-heading">
+                <div>
+                    <span>USD-INR Exchange Rate Card</span>
+                    <h2 id="rateTitle">Currency conversion rate</h2>
+                </div>
+                <p>Fetched from the backend through the Frankfurter free exchange-rate API.</p>
+            </div>
+            <article class="metric-card exchange-card">
+                <span>Current USD-INR rate</span>
+                <strong id="rateValue">--</strong>
+                <p>Used to convert global futures prices into approximate INR values.</p>
+            </article>
+        </section>
+
+        <section class="section-block chart-section" aria-labelledby="chartsTitle">
+            <div class="section-heading">
+                <div>
+                    <span>Trend Charts</span>
+                    <h2 id="chartsTitle">USD and INR price trends</h2>
+                </div>
+                <p id="chartCaption">Charts appear after checking a price.</p>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-wrap">
+                    <h3>Commodity Price Trend in USD</h3>
+                    <canvas id="usdChart" aria-label="Commodity price trend in USD"></canvas>
+                </div>
+                <div class="chart-wrap">
+                    <h3>Commodity Price Trend in INR</h3>
+                    <canvas id="inrChart" aria-label="Commodity price trend in INR"></canvas>
+                </div>
+            </div>
+            <p id="chartWarning" class="warning-message" role="status"></p>
+        </section>
+
+        <section class="section-block" aria-labelledby="insightsTitle">
+            <div class="section-heading">
+                <div>
+                    <span>Indian Investor Insights</span>
+                    <h2 id="insightsTitle">Educational market context</h2>
+                </div>
+                <p>Simple notes based on the selected commodity and recent trend data.</p>
+            </div>
+            <div class="insights-grid">
+                <article class="insight-card">
+                    <span>USD period change</span>
+                    <strong id="usdChangeValue">--</strong>
+                </article>
+                <article class="insight-card">
+                    <span>INR period change</span>
+                    <strong id="inrChangeValue">--</strong>
+                </article>
+                <article class="insight-card">
+                    <span>Trend status</span>
+                    <strong id="trendStatusValue">--</strong>
+                </article>
+            </div>
+            <div class="insight-notes">
+                <h3>Key points</h3>
+                <ul id="insightList">
+                    <li>Select a commodity and click Check Price to see insights.</li>
+                </ul>
+                <p id="noteMessage">This section is educational and not investment advice.</p>
+            </div>
+        </section>
+
+        <section class="section-block about-section" aria-labelledby="aboutTitle">
+            <div class="section-heading">
+                <div>
+                    <span>About This Project</span>
+                    <h2 id="aboutTitle">Full-stack finance dashboard demo</h2>
+                </div>
+            </div>
+            <p>
+                This project demonstrates Flask backend development, yfinance data integration, external currency API integration, JavaScript frontend, Chart.js visualization, and Render deployment.
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        Data is for educational purposes only. This dashboard does not provide investment advice and does not show official Indian MCX, NCDEX, mandi, or retail prices.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
